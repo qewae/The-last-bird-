@@ -33,10 +33,6 @@ if ((state == HunterState.Tracking || state == HunterState.Locked) && instance_e
     draw_line(_rx + 12, _ry, _rx + 28, _ry);
     draw_line(_rx, _ry - 28, _rx, _ry - 12);
     draw_line(_rx, _ry + 12, _rx, _ry + 28);
-    // Progress is readable without depending on the yellow/red distinction.
-    var _progress = state_time / (_locked ? lock_seconds : track_seconds);
-    draw_rectangle(x - 25, y - 290, x + 25, y - 284, true);
-    draw_rectangle(x - 25, y - 290, x - 25 + 50 * clamp(_progress, 0, 1), y - 284, false);
 }
 if (flash_time > 0)
 {
