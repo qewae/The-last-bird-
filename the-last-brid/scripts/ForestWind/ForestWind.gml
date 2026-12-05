@@ -121,7 +121,7 @@ function ForestWindDeepDraw()
     if (!instance_exists(_owner)) return;
     with (_owner)
         if (wind_back_element != -1 && layer_get_visible(wind_back_layer))
-            ForestWindDraw(true, wind_back_layer, wind_back_element);
+            WetlandDrawPlane(0, WetlandFarOrigin(layer_get_x(wind_back_layer)), layer_get_y(wind_back_layer));
 }
 
 function ForestWindDraw(_distant, _layer, _element, _world_x = undefined, _world_y = undefined)
