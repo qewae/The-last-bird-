@@ -4,5 +4,5 @@ x = 10700;
 y = 1080;
 direction = 180;
 image_speed = 0.7;
-deadDay = noone;
+deadDay = 6;
 depth = -260;

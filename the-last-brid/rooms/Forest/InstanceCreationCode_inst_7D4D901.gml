@@ -1,7 +1,7 @@
 target_path = Path_Neighbird
 snd_Time = 13
 target_sound = snd_mockingBirdCall
-deadDay = 5
+deadDay = 4
 
 // Per-instance lighting sprites; override these for another animal/state.
 leftSpritD = spr_neighbird_left;
