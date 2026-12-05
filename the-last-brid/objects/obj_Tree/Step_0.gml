@@ -1,3 +1,5 @@
+if (HunterDeathActive()) exit;
+
 
 //互动吃虫子
 	if available == true and global.DEnd == false
@@ -19,5 +21,4 @@
 		}
 	}
 
-   
-	
+TreeHoleLightingApply();

@@ -1,0 +1,1 @@
+AnimalTimeLight(spr_BlackBear_Idle, spr_BlackBear_Idle_M, spr_BlackBear_Idle_N);

@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"BackgroundTrans",
+  "%Name":"BackGroundTrans",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"BackgroundTrans",
+  "name":"BackGroundTrans",
   "parent":{
     "name":"Scripts",
     "path":"folders/Scripts.yy",

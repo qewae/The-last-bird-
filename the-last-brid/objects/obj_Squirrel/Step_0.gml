@@ -1,3 +1,4 @@
+death = (deadDay != noone && global.day >= deadDay);
 if death == false
 {
 	if collision_rectangle(x - x1,y - 1500 ,x2,y2,obj_MainBird, false, true) and playCD == false
@@ -11,4 +12,11 @@ if death == false
 	audio_pause_sound(target_sound)
 	playCD = false
 	}
+	
+	
 }
+// Update lighting after the existing animal behavior, including stationary corpses.
+if (death)
+    AnimalTimeLight(DDSprite, DMSprite, DNSprite);
+else
+    AnimalTimeLight(ADSprite, AMSprite, ANSprite);

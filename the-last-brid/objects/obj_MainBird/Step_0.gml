@@ -1,3 +1,5 @@
+if (HunterDeathActive()) exit;
+
 //开始起飞---------------------------------------------------
 if room = Forest
 {
@@ -87,20 +89,11 @@ else
 	sprite_index = spr_blank
 }
 
-//进树洞交互------------------------------------------------------
-if collision_circle(x,y,64, obj_Tree,false,false) and keyboard_check(ord("F"))
-{
-	if FkeyCD == false
-	{
-		FkeyCD = true
-		audio_play_sound(snd__buttonClick,0,false)
-		alarm_set(4,10)
-	}
-	if global.YT == true 
-	{
-	global.YT = false	
-	}
-}
+// Forage at a nearby available deadwood source (one action per F press).
+var _forage_target = RottenWoodTarget(id);
+if (_forage_target != noone && keyboard_check_pressed(ord("F")))
+    RottenWoodBegin(_forage_target, id);
+
 if collision_circle(x,y,64, obj_nest,false,false) and keyboard_check(ord("F"))
 {
 	
@@ -110,7 +103,7 @@ if global.day == 1
 	if global.DEnd == true
 	{
 	
-	global.time = 0
+	global.feeding_time = global.time
 	StopMoving(fly)
 	global.SY = false
 	global.transition_Day = true
@@ -123,7 +116,7 @@ if global.day == 1
 else
 {
 	
-	global.time = 0
+	global.feeding_time = global.time
 	StopMoving(fly)
 	global.SY = false
 	global.transition_Day = true

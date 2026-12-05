@@ -6,3 +6,4 @@ TransitionPage(4, spr_DayTransition4, snd_chainSaw)
 TransitionPage(5, spr_DayTransition5,snd_Racoon)
 TransitionPage(6, spr_DayTransition6,snd_squirrel_call)
 TransitionPage(7, spr_DayTransition7, snd_redBird)
+

@@ -9,7 +9,7 @@
   "overriddenProperties":[],
   "parent":{
     "name":"BackGround",
-    "path":"folders/Objects/BackGround.yy",
+    "path":"folders/Objects/AI/BackGround.yy",
   },
   "parentObjectId":null,
   "persistent":false,

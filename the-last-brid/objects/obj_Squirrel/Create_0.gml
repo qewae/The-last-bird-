@@ -9,4 +9,11 @@ target_sound = snd_squirrel_call
 //死亡
 deadDay = noone
 death = false
-Dsprite = noone
+// This instance uses explicit per-state D/M/N assignments.
+ai_lighting_managed = true;
+ADSprite = spr_squirrel;
+AMSprite = spr_squirrel_M;
+ANSprite = spr_squirrel_N;
+DDSprite = spr_DSquirrel;
+DMSprite = spr_DSquirrel_M;
+DNSprite = spr_DSquirrel_N;

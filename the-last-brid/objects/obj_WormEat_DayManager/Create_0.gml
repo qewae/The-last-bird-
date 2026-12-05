@@ -22,7 +22,7 @@ global.time = 0 //时间记得从0开始
 global.timeDisplay = "10:00AM"
 
 global.DEnd = false
-global.day = 0
+global.day = 1
 global.TreeNum = 6
 global.transition_Day = false
 
@@ -38,3 +38,11 @@ global.t6avl = true
 
 
 global.TreeExplode = false
+
+global.feeding_time = -1;
+
+global.hunter_checkpoint = undefined;
+global.hunter_death_active = false;
+global.hunter_capture_pending = false;
+global.hunter_respawn_pending = false;
+global.hunter_respawn_owner = noone;

@@ -97,3 +97,6 @@ if global.time = 6
 {
 	global.timeDisplay = "12:00AM"
 }
+
+MidBackApply()
+DeepBackApply()

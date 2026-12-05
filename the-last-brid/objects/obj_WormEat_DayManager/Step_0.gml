@@ -1,3 +1,6 @@
+if (HunterDeathActive()) exit;
+
+if (room == GameEnd_Final) exit; // Ending owns progression and HUD.
 //虫子计算
 if global.WormEaten = global.WormSpawn
 {

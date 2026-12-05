@@ -1,10 +1,7 @@
-function ReversePathSprite(LeftSprite, RightSprite){
-if direction > 90 and direction < 270
+function ReversePathSprite(LeftSpriteD, LeftSpriteM, LeftSpriteN, RightSpriteD, RightSpriteM, RightSpriteN)
 {
-	sprite_index = LeftSprite
-}
-else
-{
-	sprite_index = RightSprite
-}
+    if (direction > 90 && direction < 270)
+        return AnimalTimeLight(LeftSpriteD, LeftSpriteM, LeftSpriteN);
+
+    return AnimalTimeLight(RightSpriteD, RightSpriteM, RightSpriteN);
 }

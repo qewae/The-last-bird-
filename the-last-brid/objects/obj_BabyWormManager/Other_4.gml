@@ -5,4 +5,5 @@
 //		room_goto(GameEnd_Final)
 //	}
 //}
-		
+
+FeedingBackgroundApply();

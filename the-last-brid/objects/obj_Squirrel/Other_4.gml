@@ -1,9 +1,5 @@
-if global.day >= deadDay
-{
-	 death = true
-	 sprite_index = Dsprite
-}
+death = (deadDay != noone && global.day >= deadDay);
+if (death)
+    AnimalTimeLight(DDSprite, DMSprite, DNSprite);
 else
-{
-	death = false
-}
+    AnimalTimeLight(ADSprite, AMSprite, ANSprite);

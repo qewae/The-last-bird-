@@ -1,3 +1,4 @@
+if (room == GameEnd_Final) exit; // Ending owns progression and HUD.
 var dx = 16
 var dy = 16
 var boxWidth = 512
@@ -64,10 +65,7 @@ if global.start = false and global.SpaceT = true
 	
 //拿虫子
 
-if collision_circle(x,y,32, obj_Tree,false,false)
-{
-	draw_sprite(spr_Fkey, 0, sx+100, sy)
-}
+RottenWoodPromptDraw(id);
 //睡觉
 if collision_circle(x,y,32, obj_nest,false,false) and global.DEnd == true and global.ST = true
 {

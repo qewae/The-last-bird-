@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"Obj_Color_Trans",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"Obj_Color_Trans",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

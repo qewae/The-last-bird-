@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"MidGroundTranst",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"MidGroundTranst",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

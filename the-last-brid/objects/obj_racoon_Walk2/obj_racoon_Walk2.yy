@@ -10,8 +10,8 @@
     "path":"folders/Objects/AI.yy",
   },
   "parentObjectId":{
-    "name":"obj_racoon_Walk",
-    "path":"objects/obj_racoon_Walk/obj_racoon_Walk.yy",
+    "name":"obj_racoon_Walk_Parent",
+    "path":"objects/obj_racoon_Walk_Parent/obj_racoon_Walk_Parent.yy",
   },
   "persistent":false,
   "physicsAngularDamping":0.1,

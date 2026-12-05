@@ -1,3 +1,5 @@
+BabyBirdNightApply();
+
 //吃虫子
 if collision_rectangle(x,y,x+512,y+512,obj_cursor,false,false) and mouse_check_button(mb_left) and global.BBirdDeath = false
 {

@@ -1,0 +1,19 @@
+One Last Bird wildlife audio
+
+Raccoon by J Dawg
+Source https://soundbible.com/1853-Raccoon.html
+License Creative Commons Attribution 3.0
+https://creativecommons.org/licenses/by/3.0/
+Imported as snd_Raccoon_Chatter_A. Recording supplied as downloaded MP3.
+
+Raccoon Chatter by jnargus, extracted and prepared by AntumDeluge
+Source https://opengameart.org/content/raccoon-chatter
+Original video https://www.youtube.com/watch?v=BGjFP1CP7E0
+License Creative Commons Attribution 3.0 or later
+https://creativecommons.org/licenses/by/3.0/
+Imported raccoon_chatter_baby_01.ogg and raccoon_chatter_baby_02.ogg as
+snd_Raccoon_Chatter_B and snd_Raccoon_Chatter_C.
+These two clips are different excerpts from the same recording.
+The pitch-lowered adult derivative from that package is not used.
+
+Runtime playback uses reduced gain. Source audio files are preserved.
