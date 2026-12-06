@@ -105,6 +105,7 @@ function MidgroundChunksRoomStart()
 function MidgroundChunksPrepare()
 {
     if (room != Forest || id != instance_find(obj_BackGroundMovement, 0)) return;
+    if (ForestWindActive()) WetlandPrepare();
     var _needed = [];
     var _layer = layer_get_id("Background_Mid");
     if (_layer == mid_chunk_layer && _layer != -1)

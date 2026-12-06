@@ -11,6 +11,7 @@ function ForestRowsLayout(_stage)
 
 function ForestRowsDraw(_row, _middle)
 {
+    if (WetlandDrawRow(_row, _middle)) return true;
     if (!ForestWindActive() || shader_current() != -1) return false;
     var _layer = layer_get_id("Background_Mid");
     if (_layer == -1) return false;

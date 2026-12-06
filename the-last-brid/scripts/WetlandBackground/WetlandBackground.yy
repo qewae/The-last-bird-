@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"WetlandBackground",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"WetlandBackground",
+  "parent":{
+    "name":"Scripts/Rendering",
+    "path":"folders/Scripts/Rendering.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
