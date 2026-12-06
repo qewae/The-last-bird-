@@ -1201,7 +1201,14 @@
     {"id":{"name":"spr_Worm3","path":"sprites/spr_Worm3/spr_Worm3.yy",},},
     {"id":{"name":"spr_WormPicking","path":"sprites/spr_WormPicking/spr_WormPicking.yy",},},
     {"id":{"name":"Sprite98","path":"sprites/Sprite98/Sprite98.yy",},},
-  ],
+
+    {"id":{"name":"spr_StationaryRaccoon_Dead","path":"sprites/spr_StationaryRaccoon_Dead/spr_StationaryRaccoon_Dead.yy"}},
+    {"id":{"name":"spr_StationaryRaccoon_Dead_M","path":"sprites/spr_StationaryRaccoon_Dead_M/spr_StationaryRaccoon_Dead_M.yy"}},
+    {"id":{"name":"spr_StationaryRaccoon_Dead_N","path":"sprites/spr_StationaryRaccoon_Dead_N/spr_StationaryRaccoon_Dead_N.yy"}},
+    {"id":{"name":"spr_BlackBear_Dead","path":"sprites/spr_BlackBear_Dead/spr_BlackBear_Dead.yy"}},
+    {"id":{"name":"spr_BlackBear_Dead_M","path":"sprites/spr_BlackBear_Dead_M/spr_BlackBear_Dead_M.yy"}},
+    {"id":{"name":"spr_BlackBear_Dead_N","path":"sprites/spr_BlackBear_Dead_N/spr_BlackBear_Dead_N.yy"}},
+],
   "resourceType":"GMProject",
   "resourceVersion":"2.0",
   "RoomOrderNodes":[
