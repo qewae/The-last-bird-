@@ -30,27 +30,29 @@ function WetlandView()
 
 function WetlandPrepare()
 {
+    if (!ForestWindActive()) return;
     var _state = WetlandState();
-    var _view = WetlandView();
-    var _camera_x = _view[0];
-    var _rows = WetlandColours()[_state.phase * 4 + _state.stage];
-    var _masks = WetlandMasks()[_state.stage];
-    var _middle = instance_find(obj_ForestMiddleBack, 0);
-    var _near = instance_find(obj_forest, 0);
-    var _origins = [WetlandFarOrigin(round(_camera_x * 0.6)),
-        instance_exists(_middle) ? _middle.x + round((1 - _middle.scenery_scroll_factor) * _camera_x) : 0,
-        instance_exists(_near) ? _near.x : 0];
+    var _key = _state.phase * 4 + _state.stage;
+    // A phase/stage owns one bounded resident set. Camera movement does not
+    // upload or flush pages; only entry, phase/stage changes and exit do so.
+    if (variable_global_exists("wetland_resident_state")
+        && global.wetland_resident_state == _key) return;
+    static _phases = ["D", "M", "N"];
+    var _groups = ["Wetland_" + _phases[_state.phase] + string(_state.stage + 1)];
+    if (_state.stage < 3) array_push(_groups, "WetlandWind_" + string(_state.stage + 1));
     var _needed = [];
-    for (var _plane = 0; _plane < 3; ++_plane)
+    for (var _group = 0; _group < array_length(_groups); ++_group)
     {
-        var _range = WetlandStripRange(_view, _origins[_plane]);
-        for (var _i = _range[0]; _i <= _range[1]; ++_i)
+        // Prefetch/flush take native page IDs, not sprite texture-entry pointers.
+        var _pages = texturegroup_get_textures(_groups[_group]);
+        for (var _i = 0; _i < array_length(_pages); ++_i)
         {
-            array_push(_needed, sprite_get_texture(_rows[_plane][_i], 0));
-            if (_state.stage < 3) array_push(_needed, sprite_get_texture(_masks[_plane][_i], 0));
+            var _texture = _pages[_i];
+            if (!array_contains(_needed, _texture)) array_push(_needed, _texture);
         }
     }
     WetlandRetainTextures(_needed);
+    global.wetland_resident_state = _key;
 }
 
 function WetlandRetainTextures(_needed)
@@ -62,6 +64,7 @@ function WetlandRetainTextures(_needed)
     for (var _i = 0; _i < array_length(_previous); ++_i)
         if (!array_contains(_needed, _previous[_i])) texture_flush(_previous[_i]);
     global.wetland_visible_textures = _needed;
+    if (array_length(_needed) == 0) global.wetland_resident_state = -1;
 }
 
 function WetlandDrawPlane(_plane, _origin_x, _origin_y)
