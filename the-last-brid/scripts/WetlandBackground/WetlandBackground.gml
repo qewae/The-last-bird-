@@ -4,6 +4,12 @@ function WetlandFarOrigin(_layer_x)
     return _layer_x - 3016;
 }
 
+function WetlandHorizonOrigin(_camera_x)
+{
+    // Match the wetland source at the inlet anchor, then scroll at 0.18.
+    return _camera_x - (6516 + round((_camera_x - 8750) * 0.18));
+}
+
 function WetlandStageForDay(_day)
 {
     return _day <= 2 ? 0 : (_day <= 4 ? 1 : (_day <= 6 ? 2 : 3));
@@ -39,15 +45,15 @@ function WetlandPrepare()
     var _near = instance_find(obj_forest, 0);
     var _origins = [WetlandFarOrigin(round(_camera_x * 0.6)),
         instance_exists(_middle) ? _middle.x + round((1 - _middle.scenery_scroll_factor) * _camera_x) : 0,
-        instance_exists(_near) ? _near.x : 0];
+        instance_exists(_near) ? _near.x : 0, WetlandHorizonOrigin(_camera_x)];
     var _needed = [];
-    for (var _plane = 0; _plane < 3; ++_plane)
+    for (var _plane = 0; _plane < array_length(_origins); ++_plane)
     {
         var _range = WetlandStripRange(_view, _origins[_plane]);
         for (var _i = _range[0]; _i <= _range[1]; ++_i)
         {
             array_push(_needed, sprite_get_texture(_rows[_plane][_i], 0));
-            if (_state.stage < 3) array_push(_needed, sprite_get_texture(_masks[_plane][_i], 0));
+            if (_plane < 3 && _state.stage < 3) array_push(_needed, sprite_get_texture(_masks[_plane][_i], 0));
         }
     }
     WetlandRetainTextures(_needed);
@@ -72,7 +78,7 @@ function WetlandDrawPlane(_plane, _origin_x, _origin_y)
     var _strips = WetlandColours()[_state.phase * 4 + _state.stage][_plane];
     var _owner = instance_find(obj_BackGroundMovement, 0);
     var _clock = instance_exists(_owner) ? ((current_time - _owner.wind_started) / 1000) mod 30 : 0;
-    var _wind = _state.stage < 3 && shader_is_compiled(sh_WetlandWind) && shader_current() == -1
+    var _wind = _plane < 3 && _state.stage < 3 && shader_is_compiled(sh_WetlandWind) && shader_current() == -1
         && ((_clock >= 2 && _clock < 8.8) || (_clock >= 16 && _clock < 24.3));
     var _filter = gpu_get_texfilter();
     gpu_set_texfilter(false);
@@ -99,7 +105,7 @@ function WetlandDrawPlane(_plane, _origin_x, _origin_y)
             shader_set_uniform_f(_x_location, _i * 1000);
             texture_set_stage(_sampler, sprite_get_texture(_masks[_i], 0));
         }
-        draw_sprite_part(_sprite, 0, 8, 0, 1000, 1500, _origin_x + _i * 1000, _origin_y);
+        draw_sprite_part(_sprite, 0, 8, 0, 1000, sprite_get_height(_sprite), _origin_x + _i * 1000, _origin_y);
     }
     if (_wind) shader_reset();
     gpu_set_texfilter(_filter);
@@ -125,40 +131,52 @@ function WetlandDrawRow(_row, _middle)
 function WetlandColours() {
     static _rows = [[[spr_Wetland_D1_0_00, spr_Wetland_D1_0_01, spr_Wetland_D1_0_02, spr_Wetland_D1_0_03, spr_Wetland_D1_0_04, spr_Wetland_D1_0_05, spr_Wetland_D1_0_06, spr_Wetland_D1_0_07, spr_Wetland_D1_0_08, spr_Wetland_D1_0_09, spr_Wetland_D1_0_10, spr_Wetland_D1_0_11, spr_Wetland_D1_0_12, spr_Wetland_D1_0_13, spr_Wetland_D1_0_14],
 [spr_Wetland_D1_1_00, spr_Wetland_D1_1_01, spr_Wetland_D1_1_02, spr_Wetland_D1_1_03, spr_Wetland_D1_1_04, spr_Wetland_D1_1_05, spr_Wetland_D1_1_06, spr_Wetland_D1_1_07, spr_Wetland_D1_1_08, spr_Wetland_D1_1_09, spr_Wetland_D1_1_10, spr_Wetland_D1_1_11, spr_Wetland_D1_1_12, spr_Wetland_D1_1_13, spr_Wetland_D1_1_14],
-[spr_Wetland_D1_2_00, spr_Wetland_D1_2_01, spr_Wetland_D1_2_02, spr_Wetland_D1_2_03, spr_Wetland_D1_2_04, spr_Wetland_D1_2_05, spr_Wetland_D1_2_06, spr_Wetland_D1_2_07, spr_Wetland_D1_2_08, spr_Wetland_D1_2_09, spr_Wetland_D1_2_10, spr_Wetland_D1_2_11, spr_Wetland_D1_2_12, spr_Wetland_D1_2_13, spr_Wetland_D1_2_14]],
+[spr_Wetland_D1_2_00, spr_Wetland_D1_2_01, spr_Wetland_D1_2_02, spr_Wetland_D1_2_03, spr_Wetland_D1_2_04, spr_Wetland_D1_2_05, spr_Wetland_D1_2_06, spr_Wetland_D1_2_07, spr_Wetland_D1_2_08, spr_Wetland_D1_2_09, spr_Wetland_D1_2_10, spr_Wetland_D1_2_11, spr_Wetland_D1_2_12, spr_Wetland_D1_2_13, spr_Wetland_D1_2_14],
+[spr_WetlandHorizon_D1_00, spr_WetlandHorizon_D1_01, spr_WetlandHorizon_D1_02, spr_WetlandHorizon_D1_03, spr_WetlandHorizon_D1_04, spr_WetlandHorizon_D1_05, spr_WetlandHorizon_D1_06, spr_WetlandHorizon_D1_07, spr_WetlandHorizon_D1_08, spr_WetlandHorizon_D1_09, spr_WetlandHorizon_D1_10, spr_WetlandHorizon_D1_11, spr_WetlandHorizon_D1_12, spr_WetlandHorizon_D1_13, spr_WetlandHorizon_D1_14]],
 [[spr_Wetland_D2_0_00, spr_Wetland_D2_0_01, spr_Wetland_D2_0_02, spr_Wetland_D2_0_03, spr_Wetland_D2_0_04, spr_Wetland_D2_0_05, spr_Wetland_D2_0_06, spr_Wetland_D2_0_07, spr_Wetland_D2_0_08, spr_Wetland_D2_0_09, spr_Wetland_D2_0_10, spr_Wetland_D2_0_11, spr_Wetland_D2_0_12, spr_Wetland_D2_0_13, spr_Wetland_D2_0_14],
 [spr_Wetland_D2_1_00, spr_Wetland_D2_1_01, spr_Wetland_D2_1_02, spr_Wetland_D2_1_03, spr_Wetland_D2_1_04, spr_Wetland_D2_1_05, spr_Wetland_D2_1_06, spr_Wetland_D2_1_07, spr_Wetland_D2_1_08, spr_Wetland_D2_1_09, spr_Wetland_D2_1_10, spr_Wetland_D2_1_11, spr_Wetland_D2_1_12, spr_Wetland_D2_1_13, spr_Wetland_D2_1_14],
-[spr_Wetland_D2_2_00, spr_Wetland_D2_2_01, spr_Wetland_D2_2_02, spr_Wetland_D2_2_03, spr_Wetland_D2_2_04, spr_Wetland_D2_2_05, spr_Wetland_D2_2_06, spr_Wetland_D2_2_07, spr_Wetland_D2_2_08, spr_Wetland_D2_2_09, spr_Wetland_D2_2_10, spr_Wetland_D2_2_11, spr_Wetland_D2_2_12, spr_Wetland_D2_2_13, spr_Wetland_D2_2_14]],
+[spr_Wetland_D2_2_00, spr_Wetland_D2_2_01, spr_Wetland_D2_2_02, spr_Wetland_D2_2_03, spr_Wetland_D2_2_04, spr_Wetland_D2_2_05, spr_Wetland_D2_2_06, spr_Wetland_D2_2_07, spr_Wetland_D2_2_08, spr_Wetland_D2_2_09, spr_Wetland_D2_2_10, spr_Wetland_D2_2_11, spr_Wetland_D2_2_12, spr_Wetland_D2_2_13, spr_Wetland_D2_2_14],
+[spr_WetlandHorizon_D2_00, spr_WetlandHorizon_D2_01, spr_WetlandHorizon_D2_02, spr_WetlandHorizon_D2_03, spr_WetlandHorizon_D2_04, spr_WetlandHorizon_D2_05, spr_WetlandHorizon_D2_06, spr_WetlandHorizon_D2_07, spr_WetlandHorizon_D2_08, spr_WetlandHorizon_D2_09, spr_WetlandHorizon_D2_10, spr_WetlandHorizon_D2_11, spr_WetlandHorizon_D2_12, spr_WetlandHorizon_D2_13, spr_WetlandHorizon_D2_14]],
 [[spr_Wetland_D3_0_00, spr_Wetland_D3_0_01, spr_Wetland_D3_0_02, spr_Wetland_D3_0_03, spr_Wetland_D3_0_04, spr_Wetland_D3_0_05, spr_Wetland_D3_0_06, spr_Wetland_D3_0_07, spr_Wetland_D3_0_08, spr_Wetland_D3_0_09, spr_Wetland_D3_0_10, spr_Wetland_D3_0_11, spr_Wetland_D3_0_12, spr_Wetland_D3_0_13, spr_Wetland_D3_0_14],
 [spr_Wetland_D3_1_00, spr_Wetland_D3_1_01, spr_Wetland_D3_1_02, spr_Wetland_D3_1_03, spr_Wetland_D3_1_04, spr_Wetland_D3_1_05, spr_Wetland_D3_1_06, spr_Wetland_D3_1_07, spr_Wetland_D3_1_08, spr_Wetland_D3_1_09, spr_Wetland_D3_1_10, spr_Wetland_D3_1_11, spr_Wetland_D3_1_12, spr_Wetland_D3_1_13, spr_Wetland_D3_1_14],
-[spr_Wetland_D3_2_00, spr_Wetland_D3_2_01, spr_Wetland_D3_2_02, spr_Wetland_D3_2_03, spr_Wetland_D3_2_04, spr_Wetland_D3_2_05, spr_Wetland_D3_2_06, spr_Wetland_D3_2_07, spr_Wetland_D3_2_08, spr_Wetland_D3_2_09, spr_Wetland_D3_2_10, spr_Wetland_D3_2_11, spr_Wetland_D3_2_12, spr_Wetland_D3_2_13, spr_Wetland_D3_2_14]],
+[spr_Wetland_D3_2_00, spr_Wetland_D3_2_01, spr_Wetland_D3_2_02, spr_Wetland_D3_2_03, spr_Wetland_D3_2_04, spr_Wetland_D3_2_05, spr_Wetland_D3_2_06, spr_Wetland_D3_2_07, spr_Wetland_D3_2_08, spr_Wetland_D3_2_09, spr_Wetland_D3_2_10, spr_Wetland_D3_2_11, spr_Wetland_D3_2_12, spr_Wetland_D3_2_13, spr_Wetland_D3_2_14],
+[spr_WetlandHorizon_D3_00, spr_WetlandHorizon_D3_01, spr_WetlandHorizon_D3_02, spr_WetlandHorizon_D3_03, spr_WetlandHorizon_D3_04, spr_WetlandHorizon_D3_05, spr_WetlandHorizon_D3_06, spr_WetlandHorizon_D3_07, spr_WetlandHorizon_D3_08, spr_WetlandHorizon_D3_09, spr_WetlandHorizon_D3_10, spr_WetlandHorizon_D3_11, spr_WetlandHorizon_D3_12, spr_WetlandHorizon_D3_13, spr_WetlandHorizon_D3_14]],
 [[spr_Wetland_D4_0_00, spr_Wetland_D4_0_01, spr_Wetland_D4_0_02, spr_Wetland_D4_0_03, spr_Wetland_D4_0_04, spr_Wetland_D4_0_05, spr_Wetland_D4_0_06, spr_Wetland_D4_0_07, spr_Wetland_D4_0_08, spr_Wetland_D4_0_09, spr_Wetland_D4_0_10, spr_Wetland_D4_0_11, spr_Wetland_D4_0_12, spr_Wetland_D4_0_13, spr_Wetland_D4_0_14],
 [spr_Wetland_D4_1_00, spr_Wetland_D4_1_01, spr_Wetland_D4_1_02, spr_Wetland_D4_1_03, spr_Wetland_D4_1_04, spr_Wetland_D4_1_05, spr_Wetland_D4_1_06, spr_Wetland_D4_1_07, spr_Wetland_D4_1_08, spr_Wetland_D4_1_09, spr_Wetland_D4_1_10, spr_Wetland_D4_1_11, spr_Wetland_D4_1_12, spr_Wetland_D4_1_13, spr_Wetland_D4_1_14],
-[spr_Wetland_D4_2_00, spr_Wetland_D4_2_01, spr_Wetland_D4_2_02, spr_Wetland_D4_2_03, spr_Wetland_D4_2_04, spr_Wetland_D4_2_05, spr_Wetland_D4_2_06, spr_Wetland_D4_2_07, spr_Wetland_D4_2_08, spr_Wetland_D4_2_09, spr_Wetland_D4_2_10, spr_Wetland_D4_2_11, spr_Wetland_D4_2_12, spr_Wetland_D4_2_13, spr_Wetland_D4_2_14]],
+[spr_Wetland_D4_2_00, spr_Wetland_D4_2_01, spr_Wetland_D4_2_02, spr_Wetland_D4_2_03, spr_Wetland_D4_2_04, spr_Wetland_D4_2_05, spr_Wetland_D4_2_06, spr_Wetland_D4_2_07, spr_Wetland_D4_2_08, spr_Wetland_D4_2_09, spr_Wetland_D4_2_10, spr_Wetland_D4_2_11, spr_Wetland_D4_2_12, spr_Wetland_D4_2_13, spr_Wetland_D4_2_14],
+[spr_WetlandHorizon_D4_00, spr_WetlandHorizon_D4_01, spr_WetlandHorizon_D4_02, spr_WetlandHorizon_D4_03, spr_WetlandHorizon_D4_04, spr_WetlandHorizon_D4_05, spr_WetlandHorizon_D4_06, spr_WetlandHorizon_D4_07, spr_WetlandHorizon_D4_08, spr_WetlandHorizon_D4_09, spr_WetlandHorizon_D4_10, spr_WetlandHorizon_D4_11, spr_WetlandHorizon_D4_12, spr_WetlandHorizon_D4_13, spr_WetlandHorizon_D4_14]],
 [[spr_Wetland_M1_0_00, spr_Wetland_M1_0_01, spr_Wetland_M1_0_02, spr_Wetland_M1_0_03, spr_Wetland_M1_0_04, spr_Wetland_M1_0_05, spr_Wetland_M1_0_06, spr_Wetland_M1_0_07, spr_Wetland_M1_0_08, spr_Wetland_M1_0_09, spr_Wetland_M1_0_10, spr_Wetland_M1_0_11, spr_Wetland_M1_0_12, spr_Wetland_M1_0_13, spr_Wetland_M1_0_14],
 [spr_Wetland_M1_1_00, spr_Wetland_M1_1_01, spr_Wetland_M1_1_02, spr_Wetland_M1_1_03, spr_Wetland_M1_1_04, spr_Wetland_M1_1_05, spr_Wetland_M1_1_06, spr_Wetland_M1_1_07, spr_Wetland_M1_1_08, spr_Wetland_M1_1_09, spr_Wetland_M1_1_10, spr_Wetland_M1_1_11, spr_Wetland_M1_1_12, spr_Wetland_M1_1_13, spr_Wetland_M1_1_14],
-[spr_Wetland_M1_2_00, spr_Wetland_M1_2_01, spr_Wetland_M1_2_02, spr_Wetland_M1_2_03, spr_Wetland_M1_2_04, spr_Wetland_M1_2_05, spr_Wetland_M1_2_06, spr_Wetland_M1_2_07, spr_Wetland_M1_2_08, spr_Wetland_M1_2_09, spr_Wetland_M1_2_10, spr_Wetland_M1_2_11, spr_Wetland_M1_2_12, spr_Wetland_M1_2_13, spr_Wetland_M1_2_14]],
+[spr_Wetland_M1_2_00, spr_Wetland_M1_2_01, spr_Wetland_M1_2_02, spr_Wetland_M1_2_03, spr_Wetland_M1_2_04, spr_Wetland_M1_2_05, spr_Wetland_M1_2_06, spr_Wetland_M1_2_07, spr_Wetland_M1_2_08, spr_Wetland_M1_2_09, spr_Wetland_M1_2_10, spr_Wetland_M1_2_11, spr_Wetland_M1_2_12, spr_Wetland_M1_2_13, spr_Wetland_M1_2_14],
+[spr_WetlandHorizon_M1_00, spr_WetlandHorizon_M1_01, spr_WetlandHorizon_M1_02, spr_WetlandHorizon_M1_03, spr_WetlandHorizon_M1_04, spr_WetlandHorizon_M1_05, spr_WetlandHorizon_M1_06, spr_WetlandHorizon_M1_07, spr_WetlandHorizon_M1_08, spr_WetlandHorizon_M1_09, spr_WetlandHorizon_M1_10, spr_WetlandHorizon_M1_11, spr_WetlandHorizon_M1_12, spr_WetlandHorizon_M1_13, spr_WetlandHorizon_M1_14]],
 [[spr_Wetland_M2_0_00, spr_Wetland_M2_0_01, spr_Wetland_M2_0_02, spr_Wetland_M2_0_03, spr_Wetland_M2_0_04, spr_Wetland_M2_0_05, spr_Wetland_M2_0_06, spr_Wetland_M2_0_07, spr_Wetland_M2_0_08, spr_Wetland_M2_0_09, spr_Wetland_M2_0_10, spr_Wetland_M2_0_11, spr_Wetland_M2_0_12, spr_Wetland_M2_0_13, spr_Wetland_M2_0_14],
 [spr_Wetland_M2_1_00, spr_Wetland_M2_1_01, spr_Wetland_M2_1_02, spr_Wetland_M2_1_03, spr_Wetland_M2_1_04, spr_Wetland_M2_1_05, spr_Wetland_M2_1_06, spr_Wetland_M2_1_07, spr_Wetland_M2_1_08, spr_Wetland_M2_1_09, spr_Wetland_M2_1_10, spr_Wetland_M2_1_11, spr_Wetland_M2_1_12, spr_Wetland_M2_1_13, spr_Wetland_M2_1_14],
-[spr_Wetland_M2_2_00, spr_Wetland_M2_2_01, spr_Wetland_M2_2_02, spr_Wetland_M2_2_03, spr_Wetland_M2_2_04, spr_Wetland_M2_2_05, spr_Wetland_M2_2_06, spr_Wetland_M2_2_07, spr_Wetland_M2_2_08, spr_Wetland_M2_2_09, spr_Wetland_M2_2_10, spr_Wetland_M2_2_11, spr_Wetland_M2_2_12, spr_Wetland_M2_2_13, spr_Wetland_M2_2_14]],
+[spr_Wetland_M2_2_00, spr_Wetland_M2_2_01, spr_Wetland_M2_2_02, spr_Wetland_M2_2_03, spr_Wetland_M2_2_04, spr_Wetland_M2_2_05, spr_Wetland_M2_2_06, spr_Wetland_M2_2_07, spr_Wetland_M2_2_08, spr_Wetland_M2_2_09, spr_Wetland_M2_2_10, spr_Wetland_M2_2_11, spr_Wetland_M2_2_12, spr_Wetland_M2_2_13, spr_Wetland_M2_2_14],
+[spr_WetlandHorizon_M2_00, spr_WetlandHorizon_M2_01, spr_WetlandHorizon_M2_02, spr_WetlandHorizon_M2_03, spr_WetlandHorizon_M2_04, spr_WetlandHorizon_M2_05, spr_WetlandHorizon_M2_06, spr_WetlandHorizon_M2_07, spr_WetlandHorizon_M2_08, spr_WetlandHorizon_M2_09, spr_WetlandHorizon_M2_10, spr_WetlandHorizon_M2_11, spr_WetlandHorizon_M2_12, spr_WetlandHorizon_M2_13, spr_WetlandHorizon_M2_14]],
 [[spr_Wetland_M3_0_00, spr_Wetland_M3_0_01, spr_Wetland_M3_0_02, spr_Wetland_M3_0_03, spr_Wetland_M3_0_04, spr_Wetland_M3_0_05, spr_Wetland_M3_0_06, spr_Wetland_M3_0_07, spr_Wetland_M3_0_08, spr_Wetland_M3_0_09, spr_Wetland_M3_0_10, spr_Wetland_M3_0_11, spr_Wetland_M3_0_12, spr_Wetland_M3_0_13, spr_Wetland_M3_0_14],
 [spr_Wetland_M3_1_00, spr_Wetland_M3_1_01, spr_Wetland_M3_1_02, spr_Wetland_M3_1_03, spr_Wetland_M3_1_04, spr_Wetland_M3_1_05, spr_Wetland_M3_1_06, spr_Wetland_M3_1_07, spr_Wetland_M3_1_08, spr_Wetland_M3_1_09, spr_Wetland_M3_1_10, spr_Wetland_M3_1_11, spr_Wetland_M3_1_12, spr_Wetland_M3_1_13, spr_Wetland_M3_1_14],
-[spr_Wetland_M3_2_00, spr_Wetland_M3_2_01, spr_Wetland_M3_2_02, spr_Wetland_M3_2_03, spr_Wetland_M3_2_04, spr_Wetland_M3_2_05, spr_Wetland_M3_2_06, spr_Wetland_M3_2_07, spr_Wetland_M3_2_08, spr_Wetland_M3_2_09, spr_Wetland_M3_2_10, spr_Wetland_M3_2_11, spr_Wetland_M3_2_12, spr_Wetland_M3_2_13, spr_Wetland_M3_2_14]],
+[spr_Wetland_M3_2_00, spr_Wetland_M3_2_01, spr_Wetland_M3_2_02, spr_Wetland_M3_2_03, spr_Wetland_M3_2_04, spr_Wetland_M3_2_05, spr_Wetland_M3_2_06, spr_Wetland_M3_2_07, spr_Wetland_M3_2_08, spr_Wetland_M3_2_09, spr_Wetland_M3_2_10, spr_Wetland_M3_2_11, spr_Wetland_M3_2_12, spr_Wetland_M3_2_13, spr_Wetland_M3_2_14],
+[spr_WetlandHorizon_M3_00, spr_WetlandHorizon_M3_01, spr_WetlandHorizon_M3_02, spr_WetlandHorizon_M3_03, spr_WetlandHorizon_M3_04, spr_WetlandHorizon_M3_05, spr_WetlandHorizon_M3_06, spr_WetlandHorizon_M3_07, spr_WetlandHorizon_M3_08, spr_WetlandHorizon_M3_09, spr_WetlandHorizon_M3_10, spr_WetlandHorizon_M3_11, spr_WetlandHorizon_M3_12, spr_WetlandHorizon_M3_13, spr_WetlandHorizon_M3_14]],
 [[spr_Wetland_M4_0_00, spr_Wetland_M4_0_01, spr_Wetland_M4_0_02, spr_Wetland_M4_0_03, spr_Wetland_M4_0_04, spr_Wetland_M4_0_05, spr_Wetland_M4_0_06, spr_Wetland_M4_0_07, spr_Wetland_M4_0_08, spr_Wetland_M4_0_09, spr_Wetland_M4_0_10, spr_Wetland_M4_0_11, spr_Wetland_M4_0_12, spr_Wetland_M4_0_13, spr_Wetland_M4_0_14],
 [spr_Wetland_M4_1_00, spr_Wetland_M4_1_01, spr_Wetland_M4_1_02, spr_Wetland_M4_1_03, spr_Wetland_M4_1_04, spr_Wetland_M4_1_05, spr_Wetland_M4_1_06, spr_Wetland_M4_1_07, spr_Wetland_M4_1_08, spr_Wetland_M4_1_09, spr_Wetland_M4_1_10, spr_Wetland_M4_1_11, spr_Wetland_M4_1_12, spr_Wetland_M4_1_13, spr_Wetland_M4_1_14],
-[spr_Wetland_M4_2_00, spr_Wetland_M4_2_01, spr_Wetland_M4_2_02, spr_Wetland_M4_2_03, spr_Wetland_M4_2_04, spr_Wetland_M4_2_05, spr_Wetland_M4_2_06, spr_Wetland_M4_2_07, spr_Wetland_M4_2_08, spr_Wetland_M4_2_09, spr_Wetland_M4_2_10, spr_Wetland_M4_2_11, spr_Wetland_M4_2_12, spr_Wetland_M4_2_13, spr_Wetland_M4_2_14]],
+[spr_Wetland_M4_2_00, spr_Wetland_M4_2_01, spr_Wetland_M4_2_02, spr_Wetland_M4_2_03, spr_Wetland_M4_2_04, spr_Wetland_M4_2_05, spr_Wetland_M4_2_06, spr_Wetland_M4_2_07, spr_Wetland_M4_2_08, spr_Wetland_M4_2_09, spr_Wetland_M4_2_10, spr_Wetland_M4_2_11, spr_Wetland_M4_2_12, spr_Wetland_M4_2_13, spr_Wetland_M4_2_14],
+[spr_WetlandHorizon_M4_00, spr_WetlandHorizon_M4_01, spr_WetlandHorizon_M4_02, spr_WetlandHorizon_M4_03, spr_WetlandHorizon_M4_04, spr_WetlandHorizon_M4_05, spr_WetlandHorizon_M4_06, spr_WetlandHorizon_M4_07, spr_WetlandHorizon_M4_08, spr_WetlandHorizon_M4_09, spr_WetlandHorizon_M4_10, spr_WetlandHorizon_M4_11, spr_WetlandHorizon_M4_12, spr_WetlandHorizon_M4_13, spr_WetlandHorizon_M4_14]],
 [[spr_Wetland_N1_0_00, spr_Wetland_N1_0_01, spr_Wetland_N1_0_02, spr_Wetland_N1_0_03, spr_Wetland_N1_0_04, spr_Wetland_N1_0_05, spr_Wetland_N1_0_06, spr_Wetland_N1_0_07, spr_Wetland_N1_0_08, spr_Wetland_N1_0_09, spr_Wetland_N1_0_10, spr_Wetland_N1_0_11, spr_Wetland_N1_0_12, spr_Wetland_N1_0_13, spr_Wetland_N1_0_14],
 [spr_Wetland_N1_1_00, spr_Wetland_N1_1_01, spr_Wetland_N1_1_02, spr_Wetland_N1_1_03, spr_Wetland_N1_1_04, spr_Wetland_N1_1_05, spr_Wetland_N1_1_06, spr_Wetland_N1_1_07, spr_Wetland_N1_1_08, spr_Wetland_N1_1_09, spr_Wetland_N1_1_10, spr_Wetland_N1_1_11, spr_Wetland_N1_1_12, spr_Wetland_N1_1_13, spr_Wetland_N1_1_14],
-[spr_Wetland_N1_2_00, spr_Wetland_N1_2_01, spr_Wetland_N1_2_02, spr_Wetland_N1_2_03, spr_Wetland_N1_2_04, spr_Wetland_N1_2_05, spr_Wetland_N1_2_06, spr_Wetland_N1_2_07, spr_Wetland_N1_2_08, spr_Wetland_N1_2_09, spr_Wetland_N1_2_10, spr_Wetland_N1_2_11, spr_Wetland_N1_2_12, spr_Wetland_N1_2_13, spr_Wetland_N1_2_14]],
+[spr_Wetland_N1_2_00, spr_Wetland_N1_2_01, spr_Wetland_N1_2_02, spr_Wetland_N1_2_03, spr_Wetland_N1_2_04, spr_Wetland_N1_2_05, spr_Wetland_N1_2_06, spr_Wetland_N1_2_07, spr_Wetland_N1_2_08, spr_Wetland_N1_2_09, spr_Wetland_N1_2_10, spr_Wetland_N1_2_11, spr_Wetland_N1_2_12, spr_Wetland_N1_2_13, spr_Wetland_N1_2_14],
+[spr_WetlandHorizon_N1_00, spr_WetlandHorizon_N1_01, spr_WetlandHorizon_N1_02, spr_WetlandHorizon_N1_03, spr_WetlandHorizon_N1_04, spr_WetlandHorizon_N1_05, spr_WetlandHorizon_N1_06, spr_WetlandHorizon_N1_07, spr_WetlandHorizon_N1_08, spr_WetlandHorizon_N1_09, spr_WetlandHorizon_N1_10, spr_WetlandHorizon_N1_11, spr_WetlandHorizon_N1_12, spr_WetlandHorizon_N1_13, spr_WetlandHorizon_N1_14]],
 [[spr_Wetland_N2_0_00, spr_Wetland_N2_0_01, spr_Wetland_N2_0_02, spr_Wetland_N2_0_03, spr_Wetland_N2_0_04, spr_Wetland_N2_0_05, spr_Wetland_N2_0_06, spr_Wetland_N2_0_07, spr_Wetland_N2_0_08, spr_Wetland_N2_0_09, spr_Wetland_N2_0_10, spr_Wetland_N2_0_11, spr_Wetland_N2_0_12, spr_Wetland_N2_0_13, spr_Wetland_N2_0_14],
 [spr_Wetland_N2_1_00, spr_Wetland_N2_1_01, spr_Wetland_N2_1_02, spr_Wetland_N2_1_03, spr_Wetland_N2_1_04, spr_Wetland_N2_1_05, spr_Wetland_N2_1_06, spr_Wetland_N2_1_07, spr_Wetland_N2_1_08, spr_Wetland_N2_1_09, spr_Wetland_N2_1_10, spr_Wetland_N2_1_11, spr_Wetland_N2_1_12, spr_Wetland_N2_1_13, spr_Wetland_N2_1_14],
-[spr_Wetland_N2_2_00, spr_Wetland_N2_2_01, spr_Wetland_N2_2_02, spr_Wetland_N2_2_03, spr_Wetland_N2_2_04, spr_Wetland_N2_2_05, spr_Wetland_N2_2_06, spr_Wetland_N2_2_07, spr_Wetland_N2_2_08, spr_Wetland_N2_2_09, spr_Wetland_N2_2_10, spr_Wetland_N2_2_11, spr_Wetland_N2_2_12, spr_Wetland_N2_2_13, spr_Wetland_N2_2_14]],
+[spr_Wetland_N2_2_00, spr_Wetland_N2_2_01, spr_Wetland_N2_2_02, spr_Wetland_N2_2_03, spr_Wetland_N2_2_04, spr_Wetland_N2_2_05, spr_Wetland_N2_2_06, spr_Wetland_N2_2_07, spr_Wetland_N2_2_08, spr_Wetland_N2_2_09, spr_Wetland_N2_2_10, spr_Wetland_N2_2_11, spr_Wetland_N2_2_12, spr_Wetland_N2_2_13, spr_Wetland_N2_2_14],
+[spr_WetlandHorizon_N2_00, spr_WetlandHorizon_N2_01, spr_WetlandHorizon_N2_02, spr_WetlandHorizon_N2_03, spr_WetlandHorizon_N2_04, spr_WetlandHorizon_N2_05, spr_WetlandHorizon_N2_06, spr_WetlandHorizon_N2_07, spr_WetlandHorizon_N2_08, spr_WetlandHorizon_N2_09, spr_WetlandHorizon_N2_10, spr_WetlandHorizon_N2_11, spr_WetlandHorizon_N2_12, spr_WetlandHorizon_N2_13, spr_WetlandHorizon_N2_14]],
 [[spr_Wetland_N3_0_00, spr_Wetland_N3_0_01, spr_Wetland_N3_0_02, spr_Wetland_N3_0_03, spr_Wetland_N3_0_04, spr_Wetland_N3_0_05, spr_Wetland_N3_0_06, spr_Wetland_N3_0_07, spr_Wetland_N3_0_08, spr_Wetland_N3_0_09, spr_Wetland_N3_0_10, spr_Wetland_N3_0_11, spr_Wetland_N3_0_12, spr_Wetland_N3_0_13, spr_Wetland_N3_0_14],
 [spr_Wetland_N3_1_00, spr_Wetland_N3_1_01, spr_Wetland_N3_1_02, spr_Wetland_N3_1_03, spr_Wetland_N3_1_04, spr_Wetland_N3_1_05, spr_Wetland_N3_1_06, spr_Wetland_N3_1_07, spr_Wetland_N3_1_08, spr_Wetland_N3_1_09, spr_Wetland_N3_1_10, spr_Wetland_N3_1_11, spr_Wetland_N3_1_12, spr_Wetland_N3_1_13, spr_Wetland_N3_1_14],
-[spr_Wetland_N3_2_00, spr_Wetland_N3_2_01, spr_Wetland_N3_2_02, spr_Wetland_N3_2_03, spr_Wetland_N3_2_04, spr_Wetland_N3_2_05, spr_Wetland_N3_2_06, spr_Wetland_N3_2_07, spr_Wetland_N3_2_08, spr_Wetland_N3_2_09, spr_Wetland_N3_2_10, spr_Wetland_N3_2_11, spr_Wetland_N3_2_12, spr_Wetland_N3_2_13, spr_Wetland_N3_2_14]],
+[spr_Wetland_N3_2_00, spr_Wetland_N3_2_01, spr_Wetland_N3_2_02, spr_Wetland_N3_2_03, spr_Wetland_N3_2_04, spr_Wetland_N3_2_05, spr_Wetland_N3_2_06, spr_Wetland_N3_2_07, spr_Wetland_N3_2_08, spr_Wetland_N3_2_09, spr_Wetland_N3_2_10, spr_Wetland_N3_2_11, spr_Wetland_N3_2_12, spr_Wetland_N3_2_13, spr_Wetland_N3_2_14],
+[spr_WetlandHorizon_N3_00, spr_WetlandHorizon_N3_01, spr_WetlandHorizon_N3_02, spr_WetlandHorizon_N3_03, spr_WetlandHorizon_N3_04, spr_WetlandHorizon_N3_05, spr_WetlandHorizon_N3_06, spr_WetlandHorizon_N3_07, spr_WetlandHorizon_N3_08, spr_WetlandHorizon_N3_09, spr_WetlandHorizon_N3_10, spr_WetlandHorizon_N3_11, spr_WetlandHorizon_N3_12, spr_WetlandHorizon_N3_13, spr_WetlandHorizon_N3_14]],
 [[spr_Wetland_N4_0_00, spr_Wetland_N4_0_01, spr_Wetland_N4_0_02, spr_Wetland_N4_0_03, spr_Wetland_N4_0_04, spr_Wetland_N4_0_05, spr_Wetland_N4_0_06, spr_Wetland_N4_0_07, spr_Wetland_N4_0_08, spr_Wetland_N4_0_09, spr_Wetland_N4_0_10, spr_Wetland_N4_0_11, spr_Wetland_N4_0_12, spr_Wetland_N4_0_13, spr_Wetland_N4_0_14],
 [spr_Wetland_N4_1_00, spr_Wetland_N4_1_01, spr_Wetland_N4_1_02, spr_Wetland_N4_1_03, spr_Wetland_N4_1_04, spr_Wetland_N4_1_05, spr_Wetland_N4_1_06, spr_Wetland_N4_1_07, spr_Wetland_N4_1_08, spr_Wetland_N4_1_09, spr_Wetland_N4_1_10, spr_Wetland_N4_1_11, spr_Wetland_N4_1_12, spr_Wetland_N4_1_13, spr_Wetland_N4_1_14],
-[spr_Wetland_N4_2_00, spr_Wetland_N4_2_01, spr_Wetland_N4_2_02, spr_Wetland_N4_2_03, spr_Wetland_N4_2_04, spr_Wetland_N4_2_05, spr_Wetland_N4_2_06, spr_Wetland_N4_2_07, spr_Wetland_N4_2_08, spr_Wetland_N4_2_09, spr_Wetland_N4_2_10, spr_Wetland_N4_2_11, spr_Wetland_N4_2_12, spr_Wetland_N4_2_13, spr_Wetland_N4_2_14]]];
+[spr_Wetland_N4_2_00, spr_Wetland_N4_2_01, spr_Wetland_N4_2_02, spr_Wetland_N4_2_03, spr_Wetland_N4_2_04, spr_Wetland_N4_2_05, spr_Wetland_N4_2_06, spr_Wetland_N4_2_07, spr_Wetland_N4_2_08, spr_Wetland_N4_2_09, spr_Wetland_N4_2_10, spr_Wetland_N4_2_11, spr_Wetland_N4_2_12, spr_Wetland_N4_2_13, spr_Wetland_N4_2_14],
+[spr_WetlandHorizon_N4_00, spr_WetlandHorizon_N4_01, spr_WetlandHorizon_N4_02, spr_WetlandHorizon_N4_03, spr_WetlandHorizon_N4_04, spr_WetlandHorizon_N4_05, spr_WetlandHorizon_N4_06, spr_WetlandHorizon_N4_07, spr_WetlandHorizon_N4_08, spr_WetlandHorizon_N4_09, spr_WetlandHorizon_N4_10, spr_WetlandHorizon_N4_11, spr_WetlandHorizon_N4_12, spr_WetlandHorizon_N4_13, spr_WetlandHorizon_N4_14]]];
     return _rows;
 }
 function WetlandMasks() {

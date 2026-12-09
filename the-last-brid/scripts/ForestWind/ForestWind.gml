@@ -120,8 +120,15 @@ function ForestWindDeepDraw()
     var _owner = instance_find(obj_BackGroundMovement, 0);
     if (!instance_exists(_owner)) return;
     with (_owner)
+    {
         if (wind_back_element != -1 && layer_get_visible(wind_back_layer))
-            WetlandDrawPlane(0, WetlandFarOrigin(layer_get_x(wind_back_layer)), layer_get_y(wind_back_layer));
+        {
+            var _view = WetlandView();
+            var _row_y = layer_get_y(wind_back_layer);
+            WetlandDrawPlane(3, WetlandHorizonOrigin(_view[0]), _row_y);
+            WetlandDrawPlane(0, WetlandFarOrigin(layer_get_x(wind_back_layer)), _row_y);
+        }
+    }
 }
 
 function ForestWindDraw(_distant, _layer, _element, _world_x = undefined, _world_y = undefined)
