@@ -134,6 +134,7 @@
     {"link":"io.gamemaker.gm_effect_gaussian_blur-1.0.0","name":"io.gamemaker.gm_effect_gaussian_blur-1.0.0","path":"io.gamemaker.gm_effect_gaussian_blur-1.0.0.yyp",},
   ],
   "IncludedFiles":[
+    {"$GMIncludedFile":"","%Name":"OneLastBird-Epilogue.mp4","CopyToMask":-1,"filePath":"datafiles","name":"OneLastBird-Epilogue.mp4","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"WILDLIFE_AUDIO_CREDITS.txt","CopyToMask":-1,"filePath":"datafiles","name":"WILDLIFE_AUDIO_CREDITS.txt","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
   ],
   "isEcma":false,

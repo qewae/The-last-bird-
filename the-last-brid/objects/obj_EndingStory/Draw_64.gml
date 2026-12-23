@@ -1,3 +1,73 @@
+if (film_active) {
+    var _width = display_get_gui_width();
+    var _height = display_get_gui_height();
+    var _old_font = draw_get_font();
+    var _old_color = draw_get_color();
+    var _old_alpha = draw_get_alpha();
+    var _old_halign = draw_get_halign();
+    var _old_valign = draw_get_valign();
+
+    draw_set_color(c_black);
+    draw_set_alpha(1);
+    draw_rectangle(0, 0, _width, _height, false);
+
+    var _status = video_get_status();
+    if (_status == video_status_playing) {
+        var _frame = video_draw();
+        switch (_frame[0]) {
+            case 0:
+                film_surface = _frame[1];
+                if (surface_exists(film_surface)) film_has_frame = true;
+                break;
+            case -2:
+                film_finished = true;
+                break;
+            case -1:
+                // Some decoders report a temporary error during startup.
+                if (film_has_frame) film_failed = true;
+                break;
+        }
+    }
+
+    var _scale = min(_width / 1366, _height / 768);
+    var _left = (_width - 1366 * _scale) * 0.5;
+    var _top = (_height - 768 * _scale) * 0.5;
+    if (film_has_frame && surface_exists(film_surface)) {
+        draw_surface_stretched_ext(film_surface, _left, _top,
+            1366 * _scale, 768 * _scale, c_white, 1);
+    }
+
+    if (!film_has_frame || film_hint_seconds > 0 || film_skip_seconds > 0 || _status == video_status_paused) {
+        var _label = "Space / click to pause   -   Hold Esc to skip";
+        if (_status == video_status_paused) _label = "Space / click to resume   -   Hold Esc to skip";
+        if (!film_has_frame) _label = "Loading film   -   Hold Esc to skip";
+        if (film_skip_seconds > 0) _label = "Skipping   " + string(floor(film_skip_seconds * 100)) + "%";
+
+        draw_set_font(UIFont);
+        draw_set_halign(fa_right);
+        draw_set_valign(fa_top);
+
+        var _label_scale = 0.52 * _scale;
+        var _right = _left + 1334 * _scale;
+        var _label_top = _top + 27 * _scale;
+        draw_set_color(c_black);
+        draw_set_alpha(0.76);
+        draw_roundrect(_right - string_width(_label) * _label_scale - 12 * _scale,
+            _label_top - 6 * _scale, _right + 12 * _scale,
+            _label_top + string_height(_label) * _label_scale + 6 * _scale, false);
+        draw_set_alpha(1);
+        draw_set_color(c_white);
+        draw_text_transformed(_right, _label_top, _label, _label_scale, _label_scale, 0);
+    }
+
+    draw_set_font(_old_font);
+    draw_set_halign(_old_halign);
+    draw_set_valign(_old_valign);
+    draw_set_color(_old_color);
+    draw_set_alpha(_old_alpha);
+    exit;
+}
+
 // GUI-space layout uses actual GUI dimensions; it does not change global GUI size.
 var _w = display_get_gui_width();
 var _h = display_get_gui_height();

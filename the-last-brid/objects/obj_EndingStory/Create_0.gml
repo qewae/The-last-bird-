@@ -72,3 +72,29 @@ tick = function(_dt, _pressed, _held) {
     }
     shown_characters = min(_length, shown_characters + characters_per_second * _dt);
 };
+
+// The film owns the native video slot until completion, skip, or fallback.
+film_path = "OneLastBird-Epilogue.mp4";
+film_active = file_exists(film_path) && video_get_status() == video_status_closed;
+film_surface = -1;
+film_has_frame = false;
+film_finished = false;
+film_failed = false;
+film_wait_seconds = 0;
+film_last_position = -1;
+film_skip_seconds = 0;
+film_hint_seconds = 4;
+film_input_armed = false;
+
+close_film = function() {
+    if (!film_active) return;
+
+    film_active = false;
+    film_surface = -1;
+    if (video_get_status() != video_status_closed) video_close();
+};
+
+if (film_active) {
+    audio_stop_sound(snd_AmbientSound);
+    video_open(film_path);
+}
