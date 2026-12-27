@@ -24,7 +24,10 @@
   "name":"spr_DRedBird_M",
   "nineSlice":null,
   "origin":0,
-  "parent":{"name": "Evening M", "path": "folders/Sprites/Animal Lighting/Dead Animals/Evening M.yy"},
+  "parent":{
+    "name":"Evening M",
+    "path":"folders/Sprites/Animal Lighting/Dead Animals/Evening M.yy",
+  },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",
   "resourceVersion":"2.0",
@@ -65,7 +68,9 @@
     "timeUnits":1,
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{"0":{"$SpriteFrameKeyframe":"","Id":{"name":"498102ab-3dbe-43eb-bb47-6c4d69f10539","path":"sprites/spr_DRedBird_M/spr_DRedBird_M.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},},"Disabled":false,"id":"3c813980-aaab-4b8e-a7f6-586f52ca4651","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"498102ab-3dbe-43eb-bb47-6c4d69f10539","path":"sprites/spr_DRedBird_M/spr_DRedBird_M.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"3c813980-aaab-4b8e-a7f6-586f52ca4651","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

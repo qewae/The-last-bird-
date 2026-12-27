@@ -5,7 +5,7 @@
   "isDnD":false,
   "name":"WetlandBackground",
   "parent":{
-    "name":"Scripts/Rendering",
+    "name":"Rendering",
     "path":"folders/Scripts/Rendering.yy",
   },
   "resourceType":"GMScript",
